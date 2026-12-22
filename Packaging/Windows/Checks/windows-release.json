@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0-preview.1",
+  "archiveSHA256": "0d76752029779889c75c266fbde36aa79fa75ce17272674f732f2e6c15aa3d24",
+  "exeSHA256": "cb2fdf658469f94d04abca2f6361f115004a434aec858b327f84a093fc6e44d9",
+  "machine": "Windows AMD64",
+  "exeBytes": 11051008,
+  "workflow": 51022295060,
+  "workflowConclusion": "success",
+  "macLatestStable": "v0.1.38",
+  "sourceCommit": "d9890888d3c81fd8b488565a795e826062da8853"
+}

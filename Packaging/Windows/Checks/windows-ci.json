@@ -1,0 +1,227 @@
+{
+  "workflow": 51022295060,
+  "sourceCommit": "d9890888d3c81fd8b488565a795e826062da8853",
+  "jobs": [
+    {
+      "id": 157525104079,
+      "name": "build",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Configure x64",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Offline graph, audio and session tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "GUI and device enumeration smoke tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Package portable app and corresponding source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 157529273820,
+      "name": "publish",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Publish Windows prerelease without changing latest macOS",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "tests": [
+    "1/3 Test #1: graph ............................   Passed    0.01 sec",
+    "2/3 Test #2: engine_session ...................   Passed    0.17 sec",
+    "3/3 Test #3: vst3_host ........................   Passed    0.03 sec",
+    "100% tests passed, 0 tests failed out of 3",
+    "Total Test time (real) =   0.27 sec"
+  ],
+  "reports": [
+    {
+      "success": true,
+      "width": 640,
+      "height": 360,
+      "audioStarted": false,
+      "layout": {
+        "product": "AudioChain Windows",
+        "autoSaveBlocked": false,
+        "running": false,
+        "blocks": 2,
+        "wires": 1,
+        "sampleRate": 0,
+        "bufferSize": 0,
+        "audioLoad": 0,
+        "callbacks": 0,
+        "error": "",
+        "controls": [
+          {
+            "label": "+ VST3",
+            "x": 10,
+            "y": 9,
+            "width": 78,
+            "height": 28
+          },
+          {
+            "label": "+ Gain",
+            "x": 94,
+            "y": 9,
+            "width": 78,
+            "height": 28
+          },
+          {
+            "label": "Открыть",
+            "x": 178,
+            "y": 9,
+            "width": 78,
+            "height": 28
+          },
+          {
+            "label": "Сохранить",
+            "x": 262,
+            "y": 9,
+            "width": 78,
+            "height": 28
+          },
+          {
+            "label": "↶",
+            "x": 346,
+            "y": 9,
+            "width": 30,
+            "height": 28
+          },
+          {
+            "label": "↷",
+            "x": 380,
+            "y": 9,
+            "width": 30,
+            "height": 28
+          },
+          {
+            "label": "Удалить",
+            "x": 214,
+            "y": 55,
+            "width": 70,
+            "height": 26
+          },
+          {
+            "label": "Выровнять",
+            "x": 294,
+            "y": 55,
+            "width": 90,
+            "height": 26
+          },
+          {
+            "label": "Старт",
+            "x": 545,
+            "y": 9,
+            "width": 85,
+            "height": 28
+          },
+          {
+            "label": "−",
+            "x": 508,
+            "y": 55,
+            "width": 28,
+            "height": 26
+          },
+          {
+            "label": "+",
+            "x": 598,
+            "y": 55,
+            "width": 28,
+            "height": 26
+          }
+        ]
+      }
+    },
+    {
+      "platform": "Windows 10",
+      "version": "0.1.0",
+      "deviceTypes": [
+        {
+          "type": "Windows Audio",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "type": "Windows Audio (Exclusive Mode)",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "type": "Windows Audio (Low Latency Mode)",
+          "inputs": [],
+          "outputs": []
+        },
+        {
+          "type": "DirectSound",
+          "inputs": [
+            "Primary Sound Capture Driver"
+          ],
+          "outputs": [
+            "Primary Sound Driver"
+          ]
+        }
+      ],
+      "devicesOpened": false
+    }
+  ],
+  "hardwareAudioTested": false,
+  "vendorPluginTested": false
+}

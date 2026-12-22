@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0-preview.1",
+  "tag": "windows-v0.1.0-preview.1",
+  "sourceCommit": "d9890888d3c81fd8b488565a795e826062da8853",
+  "juceCommit": "ae9ad0d7bc5f7a96d11c69b23c1560132aadb99a",
+  "portableName": "AudioChain-Windows-x64-0.1.0-preview.1.zip",
+  "portableSHA256": "0d76752029779889c75c266fbde36aa79fa75ce17272674f732f2e6c15aa3d24"
+}
