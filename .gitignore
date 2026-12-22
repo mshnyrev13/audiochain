@@ -13,3 +13,5 @@ Publishing/
 *.p12
 *.pem
 __pycache__/
+dist-windows/
+Windows/Local/

@@ -1,0 +1,4 @@
+build/
+build-*/
+Local/
+*.audiochain-win.json

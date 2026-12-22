@@ -1,0 +1,103 @@
+name: Windows Preview
+on:
+  push:
+    branches: [main]
+    paths: ['Windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: audiochain-windows
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure x64
+        run: cmake -S Windows -B build-windows -A x64
+      - name: Build
+        run: cmake --build build-windows --config Release --parallel 4
+      - name: Offline graph, audio and session tests
+        run: ctest --test-dir build-windows -C Release --output-on-failure
+      - name: GUI and device enumeration smoke tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path 'build-windows/AudioChain_artefacts/Release/AudioChain.exe').Path
+          foreach ($mode in @('ui-smoke','device-report')) {
+            $report = Join-Path $env:RUNNER_TEMP "$mode.json"
+            $p = Start-Process -FilePath $exe -ArgumentList @("--$mode",'--report-output',"`"$report`"") -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "$mode timeout" }
+            if ($p.ExitCode -ne 0) { throw "$mode failed: $($p.ExitCode)" }
+            if (-not (Test-Path $report)) { throw "No $mode report" }
+            Get-Content $report
+          }
+      - name: Package portable app and corresponding source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content Windows/VERSION -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+-preview\.\d+$') { throw 'Invalid version' }
+          $stage = Join-Path $env:RUNNER_TEMP 'AudioChain-Windows'
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          Copy-Item build-windows/AudioChain_artefacts/Release/AudioChain.exe $stage
+          Copy-Item Windows/README.md,Windows/LICENSE,Windows/THIRD_PARTY.md,Windows/RELEASE_NOTES.md $stage
+          New-Item -ItemType Directory -Path "$stage/scripts" | Out-Null
+          Copy-Item Windows/scripts/Test-AudioChain.ps1 "$stage/scripts/"
+          Copy-Item build-windows/_deps/juce-src/LICENSE.md "$stage/JUCE-LICENSE.md"
+          Copy-Item build-windows/_deps/juce-src/JUCE.spdx.json $stage
+          New-Item -ItemType Directory -Path dist-windows | Out-Null
+          $archive = "AudioChain-Windows-x64-$version.zip"
+          Compress-Archive -Path "$stage/*" -DestinationPath "dist-windows/$archive"
+          git archive --format=zip --output="dist-windows/AudioChain-Windows-Source-$version.zip" HEAD Windows .github/workflows/windows.yml
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
+          Get-ChildItem dist-windows/*.zip | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$_.Name } | Set-Content -Encoding ascii dist-windows/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-test-evidence
+          path: |
+            build-windows/Testing/Temporary/LastTest.log
+            build-windows/self-test.json
+            build-windows/vst3-test.json
+            ${{ runner.temp }}/ui-smoke.json
+            ${{ runner.temp }}/ui-smoke.png
+            ${{ runner.temp }}/device-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AudioChain-Windows-x64
+          path: dist-windows/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: AudioChain-Windows-x64
+          path: dist-windows
+      - name: Publish Windows prerelease without changing latest macOS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < Windows/VERSION)"
+          tag="windows-v$version"
+          if gh release view "$tag" --json isDraft --jq .isDraft > "$RUNNER_TEMP/windows-draft" 2>/dev/null; then
+            test "$(cat "$RUNNER_TEMP/windows-draft")" = true || { echo 'Increment Windows/VERSION; published versions are immutable'; exit 1; }
+          else
+            gh release create "$tag" --draft --prerelease --latest=false --target "$GITHUB_SHA" --title "AudioChain Windows $version" --notes-file Windows/RELEASE_NOTES.md
+          fi
+          gh release upload "$tag" dist-windows/* --clobber
+          gh release edit "$tag" --draft=false --prerelease --latest=false
